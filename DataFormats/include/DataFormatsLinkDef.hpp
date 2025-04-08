@@ -17,3 +17,5 @@
 #pragma link C++ class GenJet+;
 #pragma link C++ class FatJet+;
 #pragma link C++ class JetTaggingParameter+;
+#pragma link C++ class Weight+;
+#pragma link C++ class HSEvent+;

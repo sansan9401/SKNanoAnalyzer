@@ -53,7 +53,7 @@ void Muon::SetWIDBit(WorkingPointID id, unsigned char wp) {
         //case WorkingPointID::MVALOWPT:  j_mvaLowPtId = (unsigned char)(wp+1); break;
         case WorkingPointID::PFISO:     j_pfIsoId = (unsigned char)wp; break;
         case WorkingPointID::PUPPIISO:  j_puppiIsoId = (unsigned char)(wp+1); break;
-        case WorkingPointID::TKISO:     j_tkIsoId = (unsigned char)(wp+1); break;
+        case WorkingPointID::TKISO:     j_tkIsoId = (unsigned char)wp; break;
         default: break;
     }
 }
@@ -95,8 +95,8 @@ bool Muon::PassID(const TString ID) const {
     if (ID == "POGPuppiIsoLoose") return (int)PuppiIsoId() >= (int)(WorkingPoint::LOOSE);
     if (ID == "POGPuppiIsoMedium")return (int)PuppiIsoId() >= (int)(WorkingPoint::MEDIUM);
     if (ID == "POGPuppiIsoTight") return (int)PuppiIsoId() >= (int)(WorkingPoint::TIGHT);
-    if (ID == "POGTkIsoLoose")    return (int)TkIsoId() == 1;
-    if (ID == "POGTkIsoTight")    return (int)TkIsoId() == 2;
+    if (ID == "POGTkIsoLoose")    return (int)TkIsoId() >= 1;
+    if (ID == "POGTkIsoTight")    return (int)TkIsoId() >= 2;
     cerr << "[Muon::PassID] " << ID << " is not implemented." << endl;
     exit(ENODATA);
 
@@ -161,9 +161,9 @@ bool Muon::PassID(const MuonID ID) const
         case MuonID::POG_PUPPIISO_TIGHT:
             return (int)PuppiIsoId() >= (int)(WorkingPoint::TIGHT);
         case MuonID::POG_TKISO_LOOSE:
-            return (int)TkIsoId() == 1;
+            return (int)TkIsoId() >= 1;
         case MuonID::POG_TKISO_TIGHT:
-            return (int)TkIsoId() == 2;
+            return (int)TkIsoId() >= 2;
         default:
             break;
     }

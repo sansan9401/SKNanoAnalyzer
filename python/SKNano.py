@@ -417,6 +417,7 @@ def makeMainAnalyzerJobs(working_dir,abs_MasterDirectoryName,totalNumberOfJobs, 
     job_dict['output'] = os.path.join(working_dir,"job_$(Process).out")
     job_dict['error'] = os.path.join(working_dir,"job_$(Process).err")
     job_dict['concurrency_limits'] = f"n{nmax}.{username}"
+    job_dict['getenv'] = "True"
     
     return job_dict
 
@@ -443,6 +444,7 @@ def makeHaddJobs(working_dir,argparser,sample):
     job_dict['JobBatchName'] = f"Hadd_{working_dir.split('/')[-1]}_{working_dir.split('/')[-2]}"
     job_dict['output'] = os.path.join(working_dir,"hadd.out")
     job_dict['error'] = os.path.join(working_dir,"hadd.err")
+    job_dict['getenv'] = "True"
 
     return job_dict
 

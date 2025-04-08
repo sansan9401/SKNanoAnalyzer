@@ -11,5 +11,6 @@
 #pragma link C++ class AnalyzerParameter+;
 #pragma link C++ class ExampleParameter+;
 #pragma link C++ class SystematicHelper+;
+#pragma link C++ class EfficiencyTool+;
 
 #endif

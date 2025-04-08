@@ -50,8 +50,10 @@ elif [ $PACKAGE = "mamba" ]; then
     PACKAGE="conda"
     alias conda="mamba"
 elif [ $PACKAGE = "cvmfs" ]; then
-    echo -e "\033[31m@@@@ cvmfs is not supported anymore\033[0m"
-    return 1
+    source /cvmfs/sft.cern.ch/lcg/contrib/gcc/11/x86_64-el9-gcc11-opt/setup.sh
+    source /cvmfs/sft.cern.ch/lcg/releases/LCG_104a/ROOT/6.28.06/x86_64-el9-gcc11-opt/ROOT-env.sh
+    source /cvmfs/sft.cern.ch/lcg/releases/LCG_104a/vdt/0.4.4/x86_64-el9-gcc11-opt/vdt-env.sh
+    export ROOT_INCLUDE_PATH=$VDT__HOME/include:$ROOT_INCLUDE_PATH
 else
     echo "@@@@ Package not recognized"
     echo "@@@@ Please check configuration file in config/config.$USER"
@@ -68,31 +70,36 @@ export SKNANO_PYTHON=$SKNANO_HOME/python
 export SKNANO_BUILDDIR=$SKNANO_HOME/build
 export SKNANO_INSTALLDIR=$SKNANO_HOME/install
 export PATH=$SKNANO_PYTHON:$PATH
-export PYTHONPATH=$PYTHONPATH:$SKNANO_PYTHON
+export PYTHONPATH=$PYTHONPATH:$SKNANO_PYTHON:$SKNANO_PYTHON/python3.9/site-packages
 export SKNANO_LIB=$SKNANO_INSTALLDIR/lib
 export SKNANO_RUN3_NANOAODPATH="/gv0/DATA/SKNano/Run3NanoAODv12/"
 export SKNANO_RUN2_NANOAODPATH="/gv0/DATA/SKNano/Run2NanoAODv9/"
-export ROOT_INCLUDE_DIRS=$ROOT_INCLUDE_DIRS:$SKNANO_INSTALLDIR/include
+export ROOT_INCLUDE_PATH=$ROOT_INCLUDE_PATH:$SKNANO_INSTALLDIR/include
 
 export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SKNANO_LIB
 export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:$SKNANO_LIB
 
 # setting LHAPDFs
-if [[ ! -d "external/lhapdf" ]]; then
-    echo "@@@@ Installing LHAPDF for conda environment"
-    ./scripts/install_lhapdf.sh
-    if [ $? -ne 0 ]; then
-        echo -e "\033[31m@@@@ LHAPDF installation failed\033[0m"
-        return 1
+if [ $PACKAGE = "conda" ]; then
+    if [[ ! -d "external/lhapdf" ]]; then
+	echo "@@@@ Installing LHAPDF for conda environment"
+	./scripts/install_lhapdf.sh
+	if [ $? -ne 0 ]; then
+            echo -e "\033[31m@@@@ LHAPDF installation failed\033[0m"
+            return 1
+	fi
     fi
+    export PATH=$PATH:$SKNANO_HOME/external/lhapdf/bin
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SKNANO_HOME/external/lhapdf/lib
+    export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:$SKNANO_HOME/external/lhapdf/lib
+    export LHAPDF_DATA_PATH=$SKNANO_HOME/external/lhapdf/data
+elif [ $PACKAGE = "cvmfs" ]; then
+    source /cvmfs/sft.cern.ch/lcg/releases/LCG_104a/MCGenerators/lhapdf/6.5.3/x86_64-el9-gcc11-opt/lhapdfenv-genser.sh
+    export LHAPDF_DATA_PATH=`lhapdf-config --datadir`
 fi
-export PATH=$PATH:$SKNANO_HOME/external/lhapdf/bin
-export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$SKNANO_HOME/external/lhapdf/lib
-export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:$SKNANO_HOME/external/lhapdf/lib
-export LHAPDF_DATA_PATH=$SKNANO_HOME/external/lhapdf/data
+
 export LHAPDF_INCLUDE_DIR=`lhapdf-config --incdir`
 export LHAPDF_LIB_DIR=`lhapdf-config --libdir`
-
 echo "@@@@ LHAPDF include: $LHAPDF_INCLUDE_DIR"
 echo "@@@@ LHAPDF lib: $LHAPDF_LIB_DIR"
 echo "@@@@ reading data from $LHAPDF_DATA_PATH"
@@ -111,28 +118,33 @@ export LIBTORCH_LIB_DIR=$SKNANO_HOME/external/libtorch/lib
 export LIBTORCH_INSTALL_DIR=$SKNANO_HOME/external/libtorch
 
 # env for correctionlib
-CORRECTIONLIBS=$(conda list | grep "correctionlib")
-if [ -z "$CORRECTIONLIBS" ]; then
-    echo -e "\033[31m@@@@ correctionlib not found in conda environment\033[0m"
-    echo -e "\033[31m@@@@ Please install correctionlib in conda environment\033[0m"
-    return 1 
+if [ $PACKAGE = "conda" ]; then
+    CORRECTIONLIBS=$(conda list | grep "correctionlib")
+    if [ -z "$CORRECTIONLIBS" ]; then
+	echo -e "\033[31m@@@@ correctionlib not found in conda environment\033[0m"
+	echo -e "\033[31m@@@@ Please install correctionlib in conda environment\033[0m"
+	return 1 
+    fi
+    export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$CORRECTION_LIB_DIR
+    export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:$CORRECTION_LIB_DIR
+elif [ $PACKAGE = "cvmfs" ]; then
+    source /cvmfs/sft.cern.ch/lcg/releases/LCG_104a/correctionlib/2.2.2/x86_64-el9-gcc11-opt/correctionlib-env.sh
+    export ROOT_INCLUDE_PATH=$CORRECTIONLIB__HOME/include:$ROOT_INCLUDE_PATH
 fi
 
 export CORRECTION_INCLUDE_DIR=`correction config --incdir`
 export CORRECTION_LIB_DIR=`correction config --libdir`
-export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:$CORRECTION_LIB_DIR
-export DYLD_LIBRARY_PATH=$DYLD_LIBRARY_PATH:$CORRECTION_LIB_DIR
 echo "@@@@ Correction include: $CORRECTION_INCLUDE_DIR"
 echo "@@@@ Correction lib: $CORRECTION_LIB_DIR"
 
 # JSONPOG integration auto-update
-JSONPOG_REPO_PATH="$SKNANO_HOME/external/jsonpog-integration"
+export JSONPOG_INTEGRATION_PATH="$SKNANO_HOME/external/jsonpog-integration"
 
-if [ ! -d "$JSONPOG_REPO_PATH" ]; then
+if [ ! -d "$JSONPOG_INTEGRATION_PATH" ]; then
     echo "@@@@ JSONPOG Repository not found"
 else
     echo "@@@@ Checking for updates in jsonpog-integration repository..."
-    cd "$JSONPOG_REPO_PATH"
+    cd "$JSONPOG_INTEGRATION_PATH"
     git fetch origin
 
     CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
@@ -185,13 +197,20 @@ else
 fi
 
 # env for onnxruntime
-ONNXRUNTIME=$(conda list | grep "onnxruntime")
-if [ -z "$ONNXRUNTIME" ]; then
-    echo -e "\033[31m@@@@ onnxruntime not found in conda environment\033[0m"
-    echo -e "\033[31m@@@@ Please install onnxruntime in conda environment\033[0m"
-    return 1
+if [ $PACKAGE = "conda" ]; then
+    ONNXRUNTIME=$(conda list | grep "onnxruntime")
+    if [ -z "$ONNXRUNTIME" ]; then
+	echo -e "\033[31m@@@@ onnxruntime not found in conda environment\033[0m"
+	echo -e "\033[31m@@@@ Please install onnxruntime in conda environment\033[0m"
+	return 1
+    fi
+    export ONNXRUNTIME_INCLUDE_DIR=${CONDA_PREFIX}/include/onnxruntime/core/session
+    export ONNXRUNTIME_LIB_DIR=${CONDA_PREFIX}/lib
+elif [ $PACKAGE = "cvmfs" ]; then
+    source /cvmfs/sft.cern.ch/lcg/releases/LCG_104a/onnxruntime/1.15.1/x86_64-el9-gcc11-opt/onnxruntime-env.sh
+    export ONNXRUNTIME_INCLUDE_DIR=$ONNXRUNTIME__HOME/include/core/session
+    export ONNXRUNTIME_LIB_DIR=$ONNXRUNTIME__HOME/lib
 fi
-export ONNXRUNTIME_INCLUDE_DIR=${CONDA_PREFIX}/include/onnxruntime/core/session
-export ONNXRUNTIME_LIB_DIR=${CONDA_PREFIX}/lib
+
 echo "@@@@ onnxruntime include: $ONNXRUNTIME_INCLUDE_DIR"
 echo "@@@@ onnxruntime lib: $ONNXRUNTIME_LIB_DIR"

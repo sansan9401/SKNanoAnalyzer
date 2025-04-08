@@ -401,6 +401,15 @@
         "sumW": 11273853.0,
         "xsec": 0.00029679334999899555
     },
+    "JpsiTo2Mu": {
+        "isMC": 1,
+        "PD": "JpsiTo2Mu_JpsiPt8_TuneCP5_13p6TeV_pythia8",
+        "xsec_formula": "171500000.0*0.005074*0.0593",
+        "nmc": 47298496.0,
+        "sumsign": 47298496.0,
+        "sumW": 47298496.0,
+        "xsec": 51602.326
+    },
     "SingleMuon": {
         "isMC": 0,
         "periods": [

@@ -64,9 +64,9 @@ public:
     Float_t genWeight;
     Float_t LHEWeight_originalXWGTUP;
     Float_t Generator_weight;
-    Int_t nLHEPdfWeight;   // 325300 - 325402
-    Int_t nLHEScaleWeight; // 9
-    Int_t nPSWeight;       // 4
+    Int_t nLHEPdfWeight=0;   // 325300 - 325402
+    Int_t nLHEScaleWeight=0; // 9
+    Int_t nPSWeight=0;       // 4
     RVec<Float_t> LHEPdfWeight;
     RVec<Float_t> LHEScaleWeight;
     RVec<Float_t> PSWeight;
@@ -88,8 +88,8 @@ public:
     UChar_t LHE_NpLO, LHE_NpNLO;
 
     // LHEPart
-    Int_t nLHEPart;
-    UInt_t nLHEPart_RunII;
+    Int_t nLHEPart=0;
+    UInt_t nLHEPart_RunII=0;
     RVec<Float_t> LHEPart_pt;
     RVec<Float_t> LHEPart_eta;
     RVec<Float_t> LHEPart_phi;
@@ -546,6 +546,22 @@ public:
     Float_t MET_sumEt;
     Float_t MET_sumPtUnclustered;
 
+    // TrigObj
+    Int_t nTrigObj;
+    UInt_t nTrigObj_RunII;
+    RVec<Short_t> TrigObj_l1charge;
+    RVec<Int_t> TrigObj_l1charge_RunII;
+    RVec<UShort_t> TrigObj_id;
+    RVec<Int_t> TrigObj_id_RunII;
+    RVec<Int_t> TrigObj_l1iso;
+    RVec<Int_t> TrigObj_filterBits;
+    RVec<Float_t> TrigObj_pt;
+    RVec<Float_t> TrigObj_eta;
+    RVec<Float_t> TrigObj_phi;
+    RVec<Float_t> TrigObj_l1pt;
+    RVec<Float_t> TrigObj_l1pt_2;
+    RVec<Float_t> TrigObj_l2pt;    
+
     // rho
     Float_t fixedGridRhoFastjetAll;
     // Flag
@@ -559,7 +575,8 @@ public:
     Bool_t Flag_ecalBadCalibFilter;
     Bool_t Flag_eeBadScFilter;
     //Bool_t Flag_ecalBadCalibFilter;
-    UInt_t RunNumber;
+    UInt_t RunNumber,luminosityBlock;
+    ULong64_t EventNumber;
     std::map<TString, pair<Bool_t*,float>> TriggerMap;
 };
 

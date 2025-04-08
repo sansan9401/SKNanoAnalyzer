@@ -64,6 +64,7 @@ void SKNanoLoader::Loop() {
             nPhoton = static_cast<UInt_t>(nPhoton_RunII);
             nJet = static_cast<UInt_t>(nJet_RunII);
             nFatJet = static_cast<UInt_t>(nFatJet_RunII);
+            nTrigObj = static_cast<UInt_t>(nTrigObj_RunII);
         }
         
         executeEvent();
@@ -104,6 +105,7 @@ void SKNanoLoader::SetMaxLeafSize(){
     const UInt_t kMaxElectron = getMaxBranchValue(df, "nElectron");
     const UInt_t kMaxTau = getMaxBranchValue(df, "nTau");
     const UInt_t kMaxFatJet = getMaxBranchValue(df, "nFatJet");
+    const UInt_t kMaxTrigObj = getMaxBranchValue(df, "nTrigObj");
     cout << "[SKNanoLoader::SetMaxLeafSize] Maximum Leaf Size Set" << endl;
     auto RDataFrameFinishTime = std::chrono::high_resolution_clock::now();
     
@@ -577,6 +579,27 @@ void SKNanoLoader::SetMaxLeafSize(){
         FatJet_subJetIdx1_RunII.resize(kMaxFatJet);
         FatJet_subJetIdx2_RunII.resize(kMaxFatJet);
     }
+    
+    TrigObj_l1iso.resize(kMaxTrigObj);
+    TrigObj_filterBits.resize(kMaxTrigObj);
+    TrigObj_pt.resize(kMaxTrigObj);
+    TrigObj_eta.resize(kMaxTrigObj);
+    TrigObj_phi.resize(kMaxTrigObj);
+    TrigObj_l1pt.resize(kMaxTrigObj);
+    TrigObj_l1pt_2.resize(kMaxTrigObj);
+    TrigObj_l2pt.resize(kMaxTrigObj);
+    if(Run == 3){
+      TrigObj_l1charge.resize(kMaxTrigObj);
+      TrigObj_id.resize(kMaxTrigObj);
+      TrigObj_l1charge_RunII.resize(0);
+      TrigObj_id_RunII.resize(0);      
+    }else{
+      TrigObj_l1charge.resize(0);
+      TrigObj_id.resize(0);
+      TrigObj_l1charge_RunII.resize(kMaxTrigObj);
+      TrigObj_id_RunII.resize(kMaxTrigObj);      
+    }
+
 
     auto end = std::chrono::high_resolution_clock::now();
     auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
@@ -1053,6 +1076,24 @@ void SKNanoLoader::Init() {
     SafeSetBranchAddress("MET_sumEt", &MET_sumEt);
     SafeSetBranchAddress("MET_sumPtUnclustered", &MET_sumPtUnclustered);
 
+    //TrigObj----------------------------
+    SetBranchWithRunCheck("nTrigObj", nTrigObj, nTrigObj_RunII);
+    SafeSetBranchAddress("TrigObj_l1iso",TrigObj_l1iso.data());
+    SafeSetBranchAddress("TrigObj_filterBits",TrigObj_filterBits.data());
+    SafeSetBranchAddress("TrigObj_pt",TrigObj_pt.data());
+    SafeSetBranchAddress("TrigObj_eta",TrigObj_eta.data());
+    SafeSetBranchAddress("TrigObj_phi",TrigObj_phi.data());
+    SafeSetBranchAddress("TrigObj_l1pt",TrigObj_l1pt.data());
+    SafeSetBranchAddress("TrigObj_l1pt_2",TrigObj_l1pt_2.data());
+    SafeSetBranchAddress("TrigObj_l2pt",TrigObj_l2pt.data());
+    if(Run == 3) {
+      SafeSetBranchAddress("TrigObj_l1charge",TrigObj_l1charge.data());
+      SafeSetBranchAddress("TrigObj_id",TrigObj_id.data());
+    } else if(Run == 2){
+      SafeSetBranchAddress("TrigObj_l1charge",TrigObj_l1charge_RunII.data());
+      SafeSetBranchAddress("TrigObj_id",TrigObj_id_RunII.data());
+    }
+
     //Rho----------------------------
     if(Run == 3) {
         SafeSetBranchAddress("Rho_fixedGridRhoFastjetAll", &fixedGridRhoFastjetAll);
@@ -1093,6 +1134,8 @@ void SKNanoLoader::Init() {
     SafeSetBranchAddress("Flag_eeBadScFilter", &Flag_eeBadScFilter);
     //SafeSetBranchAddress("Flag_ecalBadCalibFilter", &Flag_ecalBadCalibFilter);
     SafeSetBranchAddress("run", &RunNumber);
+    SafeSetBranchAddress("luminosityBlock", &luminosityBlock);
+    SafeSetBranchAddress("event", &EventNumber);
 
     string json_path = string(getenv("SKNANO_DATA")) + "/" + DataEra.Data() + "/Trigger/HLT_Path.json";
     ifstream json_file(json_path);

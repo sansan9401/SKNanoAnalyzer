@@ -71,6 +71,13 @@ target_include_directories(AnalyzerTools PUBLIC
     $<INSTALL_INTERFACE:include>
 )
 
+string(REPLACE ":" ";" ROOT_INCLUDE_PATH $ENV{ROOT_INCLUDE_PATH})
+foreach(PATH IN LISTS ROOT_INCLUDE_PATH)
+    message(STATUS "Adding include path: ${PATH}")
+    target_include_directories(AnalyzerTools PRIVATE ${PATH})
+endforeach()
+
+
 # Link libraries
 target_link_libraries(AnalyzerTools PUBLIC 
     ${ROOT_LIBRARIES}

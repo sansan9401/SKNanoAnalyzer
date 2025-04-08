@@ -1,0 +1,68 @@
+{
+    "Skim_SkimTree_LeptonCalibration_DYJets": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "DYJets",
+        "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_TTLL_powheg": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "TTLL_powheg",
+        "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_WWto2L2Nu": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "WWto2L2Nu",
+        "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_WJets_MG": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "WJets_MG",
+        "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_WZto2L2Q": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "WZto2L2Q",
+        "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_WZto3LNu": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "WZto3LNu",
+        "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_ZZto2L2Nu": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "ZZto2L2Nu",
+        "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_ZZto2L2Q": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "ZZto2L2Q",
+        "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_ZZto4L": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "ZZto4L",
+        "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_Muon0": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "Muon0",
+        "isMC": 0,
+        "periods": [
+            "C"
+        ]
+    },
+    "Skim_SkimTree_LeptonCalibration_Muon1": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "Muon1",
+        "isMC": 0,
+        "periods": [
+            "C"
+        ]
+    },
+    "Skim_SkimTree_LeptonCalibration_DYJets_MG": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "DYJets_MG",
+        "isMC": 1
+    }
+}

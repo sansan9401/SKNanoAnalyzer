@@ -1,0 +1,18 @@
+{
+    "Skim_SkimTree_LeptonCalibration_JpsiTo2Mu": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "JpsiTo2Mu",
+        "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_SingleMuon": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "SingleMuon",
+        "isMC": 0,
+        "periods": [
+            "D",
+            "C",
+            "B",
+            "A"
+        ]
+    }
+}

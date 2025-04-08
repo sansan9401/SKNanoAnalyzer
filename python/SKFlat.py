@@ -63,13 +63,18 @@ def isMCandGetPeriod(sample):
     else:
         return True, None
 
-def getSkimmingOutBaseAndSuffix(era, sample, AnalyzerName):
+def getSkimmingOutBaseAndSuffix(era, sample, AnalyzerName, Outputdir=None):
+    if Outputdir is None:
+        Outputdir=SKNANO_RUN2_NANOAODPATH
+
     isMC, period = isMCandGetPeriod(sample)
     suffix = f"Temp_Skim_{AnalyzerName.replace('Skim_','')}_{sample if isMC else sample.replace(f'_{period}','')}"
     if Run[era] == 2:
-        out_base = os.path.join(SKNANO_RUN2_NANOAODPATH ,era,'MC' if isMC else 'DATA','Skim',os.environ['USER'],suffix,'' if isMC else f'Period{period}', 'tree.root') if SKIMMING_MODE else 'output/hists.root'
+        #out_base = os.path.join(SKNANO_RUN2_NANOAODPATH ,era,'MC' if isMC else 'DATA','Skim',os.environ['USER'],suffix,'' if isMC else f'Period{period}', 'tree.root') if SKIMMING_MODE else 'output/hists.root'
+        out_base = os.path.join(Outputdir ,era,'MC' if isMC else 'DATA','Skim',os.environ['USER'],suffix,'' if isMC else f'Period{period}', 'tree.root') if SKIMMING_MODE else 'output/hists.root'
     elif Run[era] == 3:
-        out_base = os.path.join(SKNANO_RUN3_NANOAODPATH ,era,'MC' if isMC else 'DATA','Skim',os.environ['USER'],suffix,'' if isMC else f'Period{period}', 'tree.root') if SKIMMING_MODE else 'output/hists.root'
+        #out_base = os.path.join(SKNANO_RUN3_NANOAODPATH ,era,'MC' if isMC else 'DATA','Skim',os.environ['USER'],suffix,'' if isMC else f'Period{period}', 'tree.root') if SKIMMING_MODE else 'output/hists.root'
+        out_base = os.path.join(Outputdir ,era,'MC' if isMC else 'DATA','Skim',os.environ['USER'],suffix,'' if isMC else f'Period{period}', 'tree.root') if SKIMMING_MODE else 'output/hists.root'
 
     return out_base, suffix
 
@@ -165,7 +170,7 @@ def setParser():
     #parser.add_argument('-p', dest='DataPeriod', default="ALL")
     #parser.add_argument('-l', dest='InputSampleList', default="")
     parser.add_argument('-n', dest='NJobs', default=1, type=int, help="Number of jobs, If Negative, it will means number of files per job")
-    #parser.add_argument('-o', dest='Outputdir', default="")
+    parser.add_argument('-o', dest='Outputdir', default="")
     #parser.add_argument('-q', dest='Queue', default="fastq")
     parser.add_argument('-e', dest='Era', default="All",help="2022, 2022EE. can be comma separated")
     parser.add_argument('-r', dest='Run', default="None",help="Run2, Run3. can be comma separated. override era option")
@@ -299,7 +304,7 @@ def pythonJobProducer(era, sample, argparse, masterJobDirectory, userflags, isam
         
     os.makedirs(working_dir)
     if SKIMMING_MODE:
-        out_base, suffix = getSkimmingOutBaseAndSuffix(era, sample, AnalyzerName)
+        out_base, suffix = getSkimmingOutBaseAndSuffix(era, sample, AnalyzerName, Outputdir=argparse.Outputdir)
         if not os.path.exists(os.path.dirname(out_base)):
             os.makedirs(os.path.dirname(out_base))
     else:
@@ -432,9 +437,9 @@ def makeMainAnalyzerJobs(working_dir,abs_MasterDirectoryName,totalNumberOfJobs, 
     job_dict['getenv'] = "True"
     job_dict['RequestMemory'] = f'ifthenelse(isUndefined(MemoryUsage),{memory},(MemoryUsage * 2))' # 2 times of memory usage
     job_dict['RequestCpus'] = ncpu
-    job_dict['arguments'] = "$(Process)"
-    job_dict['output'] = os.path.join(working_dir,"job$(Process).out")
-    job_dict['error'] = os.path.join(working_dir,"job$(Process).err")
+    job_dict['arguments'] = "$(Index)"
+    job_dict['output'] = os.path.join(working_dir,"job$(Index).out")
+    job_dict['error'] = os.path.join(working_dir,"job$(Index).err")
     job_dict['should_transfer_files'] = "YES"
     job_dict['when_to_transfer_output'] = "ON_EXIT"
     job_dict['concurrency_limits'] = f"n{nmax}.{username}"
@@ -476,7 +481,7 @@ def makeHaddJobs(working_dir,argparser,sample):
 def makeSkimPostProcsJobs(working_dir,sample, argparser,era):
     AnalyzerName = argparser.Analyzer
     isMC, period = isMCandGetPeriod(sample)
-    out_base, suffix = getSkimmingOutBaseAndSuffix(era, sample, AnalyzerName) 
+    out_base, suffix = getSkimmingOutBaseAndSuffix(era, sample, AnalyzerName, Outputdir=argparser.Outputdir) 
     out_base = os.path.dirname(out_base)
     if isMC:
         with open(os.path.join(working_dir,"postproc.sh"),'w') as f:
@@ -528,7 +533,7 @@ def getEachAnalyzerToPostDag(kwarg):
     analyzer_layer = {
         'name' : f"Analyzer_{batchname}",
         'submit_description': htcondor.Submit(analyzer_sub_dict),
-        'vars' : [{"Process":str(i)} for i in range(1,totalNumberOfJobs+1)]
+        'vars' : [{"Index":str(i)} for i in range(1,totalNumberOfJobs+1)]
     }
     
     hadd_layer = {

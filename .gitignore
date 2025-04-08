@@ -17,3 +17,7 @@ templates/__pycache__/*
 DataCOPY/** 
 MCCOPY/**
 .vscode/**
+
+*~
+Plotter
+python/python3.9

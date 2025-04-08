@@ -20,6 +20,13 @@ target_include_directories(Analyzers PRIVATE
     $<INSTALL_INTERFACE:include>
 )
 
+string(REPLACE ":" ";" ROOT_INCLUDE_PATH $ENV{ROOT_INCLUDE_PATH})
+foreach(PATH IN LISTS ROOT_INCLUDE_PATH)
+    message(STATUS "Adding include path: ${PATH}")
+    target_include_directories(Analyzers PRIVATE ${PATH})
+endforeach()
+
+
 # Generate the ROOT dictionary before defining the library
 file(GLOB HEADERS include/*.h)
 foreach(HEADER ${HEADERS})

@@ -173,16 +173,19 @@ public:
     void FillTrees(const TString &treename="");
     virtual void WriteHist();
 
-private:
+ protected:
+    TFile *outfile;
+
+ protected:
     unordered_map<string, TH1F*> histmap1d;
     unordered_map<string, TH2F*> histmap2d;
     unordered_map<string, TH3F*> histmap3d;
     unordered_map<string, TTree*> treemap;
     unordered_map<TTree*, unordered_map<string, TBranch*>> branchmaps; 
+ private:
     deque<float> this_floats;
     deque<int> this_ints;
     deque<char> this_bools;
-    TFile *outfile;
     void SetBranch(const TString &treename, const TString &branchname, void *address, const TString &leaflist);
     template <typename T>
     void SetBranch_Vector(const TString &treename, const TString &branchname, std::vector<T> &address)

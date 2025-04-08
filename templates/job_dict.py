@@ -1,11 +1,11 @@
 import os
-SINGULARITY_IMAGE = os.environ['SINGULARITY_IMAGE']
+SINGULARITY_IMAGE = os.environ.get('SINGULARITY_IMAGE','')
 
 main_job = {
     'universe': "vanilla",
     'executable': "run.sh",
     'JobBatchName': "batchname", 
-    '+singularityimage': f'"{SINGULARITY_IMAGE}"',
+    **({'+singularityimage': f'"{SINGULARITY_IMAGE}"'} if SINGULARITY_IMAGE else {}),
     'RequestMemory': f'2000 MB', # 2 times of memory usage
     'RequestCpus': 1,
     'arguments': "$(Process)",
@@ -22,7 +22,7 @@ hadd_job = {
     'universe': "vanilla",
     'executable': "hadd.sh",
     'JobBatchName': "batchname",
-    '+singularityimage': f'"{SINGULARITY_IMAGE}"',
+    **({'+singularityimage': f'"{SINGULARITY_IMAGE}"'} if SINGULARITY_IMAGE else {}),
     'RequestCpus': 4,
     'RequestMemory': '8192 MB',
     'output': "hadd.out",

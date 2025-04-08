@@ -373,6 +373,9 @@ RVec<Muon> AnalyzerCore::GetAllMuons() {
         muon.SetdXY(Muon_dxy[i], Muon_dxyErr[i]);
         muon.SetdZ(Muon_dz[i], Muon_dzErr[i]);
         muon.SetIP3D(Muon_ip3d[i], Muon_sip3d[i]);
+	muon.SetIsTracker(Muon_isTracker[i]);
+	muon.SetIsStandalone(Muon_isStandalone[i]);
+	muon.SetIsGlobal(Muon_isGlobal[i]);
         muon.SetBIDBit(Muon::BooleanID::LOOSE, Muon_looseId[i]);
         muon.SetBIDBit(Muon::BooleanID::MEDIUM, Muon_mediumId[i]);
         muon.SetBIDBit(Muon::BooleanID::MEDIUMPROMPT, Muon_mediumPromptId[i]);

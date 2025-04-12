@@ -64,5 +64,10 @@
         "suffix": "SkimTree_LeptonCalibration",
         "PD": "DYJets_MG",
         "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_Jpsito2Mu": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "Jpsito2Mu",
+        "isMC": 1
     }
 }

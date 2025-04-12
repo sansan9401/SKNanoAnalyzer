@@ -755,10 +755,10 @@ bool HSAnalyzerCore::PassSelection(HSEvent& ev,bool cutflow){
   return true;
 }
 void HSAnalyzerCore::FillCutflow(TString histname,TString label,double weight){
-  TH1F* hist=NULL;
+  TH1* hist=NULL;
   auto it=histmap1d.find(histname.Data());
   if(it==histmap1d.end()){
-    hist=new TH1F(histname,"",1,0,1);
+    hist=new TH1D(histname,"",1,0,1);
     hist->SetDirectory(NULL);
     histmap1d[histname.Data()]=hist;
   }else hist=it->second;

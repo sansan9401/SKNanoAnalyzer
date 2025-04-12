@@ -1,7 +1,7 @@
 #include "SkimTree_LeptonCalibration.h"
 
 void SkimTree_LeptonCalibration::processEvent(){
-  if((!MCSample.Contains("Jpsi")&&!IsDATA)||DataStream=="Muon"||DataStream=="SingleMuon"){
+  if((!MCSample.Contains("Jpsi")&&!IsDATA)||DataStream.Contains(TRegexp("Muon[01]?"))||DataStream=="SingleMuon"){
     HSEvent ev=MakeHSEvent("mu");
     ev.SetLeptonPtCut(20,5);
     //EvalIDSF(ev);
@@ -10,7 +10,7 @@ void SkimTree_LeptonCalibration::processEvent(){
       FillTree(ev);
     }
   }
-  if(MCSample.Contains("Jpsi")||DataStream=="Muon"||DataStream=="SingleMuon"){
+  if(MCSample.Contains("Jpsi")||DataStream.Contains(TRegexp("Muon[01]?"))||DataStream=="SingleMuon"){
     HSEvent ev=MakeHSEvent("mu","Jpsi");
     ev.SetLeptonPtCut(20,0);
     //EvalIDSF(ev);

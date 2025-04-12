@@ -683,5 +683,10 @@
         "suffix": "SkimTree_LeptonCalibration",
         "PD": "ZZto4L",
         "isMC": 1
+    },
+    "Skim_SkimTree_LeptonCalibration_Jpsito2Mu": {
+        "suffix": "SkimTree_LeptonCalibration",
+        "PD": "Jpsito2Mu",
+        "isMC": 1
     }
 }

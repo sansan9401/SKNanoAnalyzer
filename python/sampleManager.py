@@ -141,38 +141,44 @@ def updateMcInfo(era):
             try:
                 f = ROOT.TFile.Open(os.path.join(os.environ['SKNANO_OUTPUT'],'GetEffLumi',era,alias+'.root'))
             except:
-                print(f'File {alias}.root not found')
-                print('############################\n')
+                #print(f'File {alias}.root not found')
+                #print('############################\n')
                 continue
             h_sumW = f.Get('sumW')
             h_sumSign = f.Get('sumSign')
             nmc = h_sumW.GetEntries()
             sumW = h_sumW.GetBinContent(1)
             sumSign = h_sumSign.GetBinContent(1)
-            sampleInfo['nmc'] = nmc
-            sampleInfo['sumW'] = sumW
-            sampleInfo['sumsign'] = sumSign
-            print('Will update the MC information for',alias,'from')
-            print(f'nmc:{sampleInfo["nmc"]}, sumW:{sampleInfo["sumW"]}, sumSign:{sampleInfo["sumsign"]} to')
-            print(f'nmc:{nmc}, sumW:{sumW}, sumSign:{sumSign}')
-            print('############################\n')
+            if nmc!=sampleInfo['nmc'] or sumW!=sampleInfo['sumW'] or sumSign!=sampleInfo['sumsign']:
+                sampleInfo['nmc'] = nmc
+                sampleInfo['sumW'] = sumW
+                sampleInfo['sumsign'] = sumSign
+                print('Will update the MC information for',alias,'from')
+                print(f'nmc:{sampleInfo["nmc"]}, sumW:{sampleInfo["sumW"]}, sumSign:{sampleInfo["sumsign"]} to')
+                print(f'nmc:{nmc}, sumW:{sumW}, sumSign:{sumSign}')
+                print('############################\n')
         else:
             nevt = []
+            flag_nofile=False
             for period in sampleInfo['periods']:
                 try:
                     f = ROOT.TFile.Open(os.path.join(os.environ['SKNANO_OUTPUT'],'GetEffLumi',era,alias+f'_{period}.root'))
                 except:
-                    print(f'File {alias}_{period}.root not found')
-                    print('############################\n')
-                    continue
+                    #print(f'File {alias}_{period}.root not found')
+                    #print('############################\n')
+                    flag_nofile=True
+                    break
                 h = f.Get('NEvents')
                 NEvents = h.GetBinContent(1)
                 nevt.append(NEvents)
-            print('Will update the DATA information for',alias,'from')
-            print(f'nmc:{sampleInfo["NEvents"]} to')
-            print(f'nmc:{nevt}')
-            print('############################\n')
-            sampleInfo['NEvents'] = nevt
+            if flag_nofile:
+                continue
+            if sum(sampleInfo['NEvents'])!=sum(nevt):
+                print('Will update the DATA information for',alias,'from')
+                print(f'nmc:{sampleInfo["NEvents"]} to')
+                print(f'nmc:{nevt}')
+                print('############################\n')
+                sampleInfo['NEvents'] = nevt
     sampleInfoJson = os.path.join(os.environ['SKNANO_DATA'],era,'Sample','CommonSampleInfo.json')
     with open(sampleInfoJson,'w') as f:
         json.dump(sampleInfos,f,indent=4)

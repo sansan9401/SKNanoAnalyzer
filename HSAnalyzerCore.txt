@@ -1,0 +1,51 @@
+SKFlat.py -a HSAnalyzerCore -i Muon -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i SingleMuon -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i DYJets -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i DYJets_MG -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i TTLL_powheg -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i WJets_MG -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i WWto2L2Nu -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i WZto2L2Q -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i WZto3LNu -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i ZZto2L2Nu -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i ZZto2L2Q -n 100 -e 2022
+SKFlat.py -a HSAnalyzerCore -i ZZto4L -n 100 -e 2022
+
+SKFlat.py -a HSAnalyzerCore -i Muon -n 100 -e 2022EE
+SKFlat.py -a HSAnalyzerCore -i DYJets -n 100 -e 2022EE
+SKFlat.py -a HSAnalyzerCore -i DYJets_MG -n 100 -e 2022EE
+SKFlat.py -a HSAnalyzerCore -i TTLL_powheg -n 100 -e 2022EE
+SKFlat.py -a HSAnalyzerCore -i WJets_MG -n 100 -e 2022EE
+SKFlat.py -a HSAnalyzerCore -i WWto2L2Nu -n 100 -e 2022EE
+SKFlat.py -a HSAnalyzerCore -i WZto2L2Q -n 100 -e 2022EE
+SKFlat.py -a HSAnalyzerCore -i WZto3LNu -n 100 -e 2022EE
+SKFlat.py -a HSAnalyzerCore -i ZZto2L2Nu -n 100 -e 2022EE
+SKFlat.py -a HSAnalyzerCore -i ZZto2L2Q -n 100 -e 2022EE
+SKFlat.py -a HSAnalyzerCore -i ZZto4L -n 100 -e 2022EE
+
+SKFlat.py -a HSAnalyzerCore -i Muon0 -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i Muon1 -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i DYJets -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i DYJets_MG -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i TTLL_powheg -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i WJets_MG -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i WWto2L2Nu -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i WZto2L2Q -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i WZto3LNu -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i ZZto2L2Nu -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i ZZto2L2Q -n 100 -e 2023
+SKFlat.py -a HSAnalyzerCore -i ZZto4L -n 100 -e 2023
+
+SKFlat.py -a HSAnalyzerCore -i Muon0 -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i Muon1 -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i DYJets -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i DYJets_MG -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i TTLL_powheg -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i WJets_MG -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i WWto2L2Nu -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i WZto2L2Q -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i WZto3LNu -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i ZZto2L2Nu -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i ZZto2L2Q -n 100 -e 2023BPix
+SKFlat.py -a HSAnalyzerCore -i ZZto4L -n 100 -e 2023BPix
+

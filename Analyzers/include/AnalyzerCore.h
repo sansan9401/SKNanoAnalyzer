@@ -133,25 +133,33 @@ public:
         static int storedMaxCutN = maxCutN;
         FillHist("CutFlow", val, 1., storedMaxCutN, 0, storedMaxCutN);
     }
-    void FillHist(const TString &histname, float value, float weight, int n_bin, float x_min, float x_max);
-    void FillHist(const TString &histname, float value, float weight, int n_bin, float *xbins);
-    void FillHist(const TString &histname, float value_x, float value_y, float weight, 
-                                          int n_binx, float x_min, float x_max, 
-                                          int n_biny, float y_min, float y_max);
-    void FillHist(const TString &histname, float value_x, float value_y, float weight,
-                                          int n_binx, float *xbins,
-                                          int n_biny, float *ybins);
-    void FillHist(const TString &histname, float value_x, float value_y, float value_z, float weight,
-                                          int n_binx, float x_min, float x_max,
-                                          int n_biny, float y_min, float y_max,
-                                          int n_binz, float z_min, float z_max);
-    void FillHist(const TString &histname, float value_x, float value_y, float value_z, float weight,
-                                          int n_binx, float *xbins,
-                                          int n_biny, float *ybins,
-                                          int n_binz, float *zbins);
-    inline void FillHist(const TString &histname, float value, float weight, const vector<float> &xbins) { FillHist(histname, value, weight, xbins.size()-1, const_cast<float*>(xbins.data())); } 
-    inline void FillHist(const TString &histname, float value_x, float value_y, float weight, const vector<float> &xbins, const vector<float> &ybins) {FillHist(histname, value_x, value_y, weight, xbins.size() - 1, const_cast<float *>(xbins.data()), ybins.size() - 1, const_cast<float *>(ybins.data())); }
-    inline void FillHist(const TString &histname, float value_x, float value_y, float value_z, float weight, const vector<float> &xbins, const vector<float> &ybins, const vector<float> &zbins) {FillHist(histname, value_x, value_y, value_z, weight, xbins.size() - 1, const_cast<float *>(xbins.data()), ybins.size() - 1, const_cast<float *>(ybins.data()), zbins.size() - 1, const_cast<float *>(zbins.data())); }
+    void FillHist(const TString &histname, double value, double weight, int n_bin, double x_min, double x_max);
+    void FillHist(const TString &histname, double value, double weight, int n_bin, const double *xbins);
+    void FillHist(const TString &histname, double value, double weight, int n_bin, const float *xbins);
+    void FillHist(const TString &histname, double value_x, double value_y, double weight, 
+                                          int n_binx, double x_min, double x_max, 
+                                          int n_biny, double y_min, double y_max);
+    void FillHist(const TString &histname, double value_x, double value_y, double weight,
+                                          int n_binx, const double *xbins,
+                                          int n_biny, const double *ybins);
+    void FillHist(const TString &histname, double value_x, double value_y, double weight,
+                                          int n_binx, const float *xbins,
+                                          int n_biny, const float *ybins);
+    void FillHist(const TString &histname, double value_x, double value_y, double value_z, double weight,
+                                          int n_binx, double x_min, double x_max,
+                                          int n_biny, double y_min, double y_max,
+                                          int n_binz, double z_min, double z_max);
+    void FillHist(const TString &histname, double value_x, double value_y, double value_z, double weight,
+                                          int n_binx, const double *xbins,
+                                          int n_biny, const double *ybins,
+                                          int n_binz, const double *zbins);
+    void FillHist(const TString &histname, double value_x, double value_y, double value_z, double weight,
+                                          int n_binx, const float *xbins,
+                                          int n_biny, const float *ybins,
+                                          int n_binz, const float *zbins);
+    inline void FillHist(const TString &histname, double value, double weight, const vector<double> &xbins) { FillHist(histname, value, weight, xbins.size()-1, const_cast<double*>(xbins.data())); } 
+    inline void FillHist(const TString &histname, double value_x, double value_y, double weight, const vector<double> &xbins, const vector<double> &ybins) {FillHist(histname, value_x, value_y, weight, xbins.size() - 1, const_cast<double *>(xbins.data()), ybins.size() - 1, const_cast<double *>(ybins.data())); }
+    inline void FillHist(const TString &histname, double value_x, double value_y, double value_z, double weight, const vector<double> &xbins, const vector<double> &ybins, const vector<double> &zbins) {FillHist(histname, value_x, value_y, value_z, weight, xbins.size() - 1, const_cast<double *>(xbins.data()), ybins.size() - 1, const_cast<double *>(ybins.data()), zbins.size() - 1, const_cast<double *>(zbins.data())); }
 
 
     TTree* NewTree(const TString &treename, const RVec<TString> &keeps = {}, const RVec<TString> &drops = {});

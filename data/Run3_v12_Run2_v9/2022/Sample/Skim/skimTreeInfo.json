@@ -94,5 +94,10 @@
         "suffix": "SkimTree_LeptonCalibration",
         "PD": "ZZto4L",
         "isMC": 1
+    },
+    "Skim_SkimTree_MuonTnP_DYJets_MG": {
+        "suffix": "SkimTree_MuonTnP",
+        "PD": "DYJets_MG",
+        "isMC": 1
     }
 }

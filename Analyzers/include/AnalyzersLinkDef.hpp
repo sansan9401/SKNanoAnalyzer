@@ -17,3 +17,4 @@
 #pragma link C++ class HSAnalyzerCore+;
 #pragma link C++ class SkimTree_LeptonCalibration+;
 #pragma link C++ class SkimTree_MuonTnP+;
+#pragma link C++ class ZptWeight+;

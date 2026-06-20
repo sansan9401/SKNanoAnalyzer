@@ -4,7 +4,11 @@
 #include "TRegexp.h"
 #include "AnalyzerCore.h"
 #include "HSEvent.h"
+#include "Variation.h"
 #include "EfficiencyTool.h"
+#include "TH4D.h"
+#include "ZptCorrection.h"
+#include "RoccoR.h"
 
 class HSAnalyzerCore : public AnalyzerCore {
 
@@ -19,6 +23,9 @@ public:
   virtual void testTemp();
   virtual void processHSEvent(HSEvent& ev);
   virtual HSEvent MakeHSEvent(TString channel, TString option="");
+  virtual Variations MakeVariations(const HSEvent& ev);
+  virtual void Apply(HSEvent& p,TString vsuf,unique_ptr<Variation>& v);
+  virtual void FillHists(HSEvent& ev);
   virtual void EvalIDSF(HSEvent& ev);
   virtual void EvalTriggerSF(HSEvent& ev);
   virtual bool PassSelection(HSEvent& ev,bool cutflow=false);
@@ -42,8 +49,47 @@ public:
   //virutal double GetLeptonTriggerORSF(const Parameter& p,const RVec<Lepton*>& leps,int set,int mem,TString option="");
   //virtual double GetDileptonTriggerSF(TString SFhistkey0,TString SFhistkey1,TString DZSFhistkey,const RVec<Lepton*>& leps,int set,int mem,TString option="");
   EfficiencyTool *fEff=NULL;
+
+  // ZptWeight
+  virtual void SetupZptWeight();
+  virtual void DeleteZptWeight();
+  ZptCorrection* fZptCorrection=NULL;
+
+  // RoccoR
+  virtual void SetupRoccoR();
+  virtual double MuonMomentumCorrection(const Muon& muon,int set=0,int member=0);
+  virtual RVec<Muon> MuonMomentumCorrection(const RVec<Muon>& muons,int set=0,int member=0,bool sort=true);
+  RoccoR* roc=NULL;
+
+  virtual void AddVariationWeight(Variations& v,TString suffix,double weight);
+  virtual void AddVariationMuonMomentum(Variations& v,TString suffix,int set,int mem);
+  virtual void AddVariationElectronEnergy(Variations& v,TString suffix,int set,int mem);
+  virtual void AddVariationJES(Variations& v,TString suffix,int direction);
+  virtual void AddVariationJER(Variations& v,TString suffix,int direction);
   
   virtual void FillCutflow(TString histname,TString label,double weight);
+  using AnalyzerCore::FillHist;
+  virtual void FillHist(TString histname,
+                Double_t value_x, Double_t value_y, Double_t value_z, Double_t value_u,
+                Double_t weight,
+                Int_t n_binx, Double_t x_min, Double_t x_max,
+                Int_t n_biny, Double_t y_min, Double_t y_max,
+                Int_t n_binz, Double_t z_min, Double_t z_max,
+                Int_t n_binu, Double_t u_min, Double_t u_max);
+  virtual void FillHist(TString histname,
+                Double_t value_x, Double_t value_y, Double_t value_z, Double_t value_u,
+                Double_t weight,
+                Int_t n_binx, const Double_t *xbins,
+                Int_t n_biny, const Double_t *ybins,
+                Int_t n_binz, const Double_t *zbins,
+                Int_t n_binu, const Double_t *ubins);
+  virtual void FillHist(TString histname,
+                Double_t value_x, Double_t value_y, Double_t value_z, Double_t value_u,
+                Double_t weight,
+                Int_t n_binx, const Double_t *xbins,
+                Int_t n_biny, const Double_t *ybins,
+                Int_t n_binz, const Double_t *zbins,
+                Int_t n_binu, Double_t u_min, Double_t u_max);
 
   static bool IsExists(TString filepath);
 

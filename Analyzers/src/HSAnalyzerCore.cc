@@ -4,6 +4,7 @@
 HSAnalyzerCore::HSAnalyzerCore(){}
 HSAnalyzerCore::~HSAnalyzerCore(){
   DeleteEfficiency();
+  DeleteZptWeight();
 }
 
 void HSAnalyzerCore::initializeAnalyzer(){
@@ -16,7 +17,9 @@ void HSAnalyzerCore::initializeAnalyzer(){
   if(MCSample.Contains("DYJets")||MCSample.Contains("ZToEE")||MCSample.Contains("ZToMuMu")||MCSample.Contains(TRegexp("DY[0-9]Jets"))) IsDYSample=true;
   if(MCSample.Contains(TRegexp("TT[LJ][LJ]"))) IsTTSample=true;
   if(MCSample.Contains("TTLL")) IsTTLLSample=true;
-  //SetupEfficiency();
+  SetupEfficiency();
+  SetupZptWeight();
+  SetupRoccoR();
 }
 
 void HSAnalyzerCore::executeEvent(){
@@ -30,14 +33,16 @@ void HSAnalyzerCore::beginEvent(){
     gens=GetAllGens();
     if(IsDYSample||MCSample.Contains("GamGamToLL")||IsTTLLSample){
       GetAFBLHEParticles(lhes,lhe_p0,lhe_p1,lhe_l0,lhe_l1,lhe_j0);
-      //GetAFBGenParticles(gens,gen_p0,gen_p1,gen_l0,gen_l1,3);
-      //GetAFBGenParticles(gens,gen_p0,gen_p1,gen_l0_dressed,gen_l1_dressed,1);
+      GetAFBGenParticles(gens,gen_p0,gen_p1,gen_l0,gen_l1,3);
+      GetAFBGenParticles(gens,gen_p0,gen_p1,gen_l0_dressed,gen_l1_dressed,1);
       GetAFBGenParticles(gens,gen_p0,gen_p1,gen_l0_bare,gen_l1_bare,0);
     }
   }
 }
 void HSAnalyzerCore::processEvent(){
-  testGenJpsi();
+  //testGenJpsi();
+  HSEvent ev=MakeHSEvent("mu");
+  processHSEvent(ev);
 }
 void HSAnalyzerCore::testGenJpsi(){
   auto IsDescendant=[&](Gen ancestor,Gen descendant){
@@ -186,23 +191,134 @@ void HSAnalyzerCore::testTemp(){
 void HSAnalyzerCore::processHSEvent(HSEvent& ev){
   EvalIDSF(ev);
   EvalTriggerSF(ev);
-  if(!PassSelection(ev)) return;
 
+  //EvalDefaultWeight(ev);
+  ev.default_weight=ev.w.lumiweight*ev.w.muonIDSF*ev.w.triggerSF*ev.w.zptweight;
+  ev.weight=ev.default_weight;
+  Variations v=MakeVariations(ev);
+
+  for(auto& [vsuf,variation]:v){
+    Apply(ev,vsuf,variation);
+    if(PassSelection(ev,vsuf=="")){
+      FillHists(ev);
+    }
+  }
+}
+Variations HSAnalyzerCore::MakeVariations(const HSEvent& ev){
+  Variations v;
+  AddVariationWeight(v,"",ev.default_weight);
+  if(!IsDATA){
+    if(IsDYSample){
+      AddVariationWeight(v,"_zptg",ev.default_weight/ev.w.zptweight*ev.w.zptweight_g);
+      AddVariationWeight(v,"_zptgy",ev.default_weight/ev.w.zptweight*ev.w.zptweight_gy);
+      AddVariationWeight(v,"_zptgym",ev.default_weight/ev.w.zptweight*ev.w.zptweight_gym);
+      AddVariationWeight(v,"_nozptweight",ev.default_weight/ev.w.zptweight);
+    }
+    AddVariationWeight(v,"_noefficiencySF",ev.default_weight/ev.w.muonIDSF/ev.w.triggerSF);
+  }
+  const vector<double> nmem={1,0,1,1,1,1,1,1};
+  for(int i=0,ni=nmem.size();i<ni;i++){
+    for(int j=0,nj=nmem[i];j<nj;j++){
+      AddVariationMuonMomentum(v,Form("_muonmomentum_s%dm%d",i,j),i,j);
+    }
+  }
+  AddVariationMuonMomentum(v,"_nomuonmomentum",-1,0);
+  return v;
+}
+void HSAnalyzerCore::Apply(HSEvent& ev,TString vsuf,unique_ptr<Variation>& v){
+  ev.vsuffix=vsuf;
+
+  if(typeid(*v)==typeid(VariationWeight)){
+    const VariationWeight* vv=static_cast<const VariationWeight*>(&(*v));
+    ev.weight=vv->weight;
+  }else{
+    ev.weight=ev.default_weight;
+  }
+
+  if(typeid(*v)==typeid(VariationMuonMomentum)){
+    const VariationMuonMomentum* vv=static_cast<const VariationMuonMomentum*>(&(*v));
+    if(ev.muonmomentum_set!=vv->set||ev.muonmomentum_mem!=vv->mem){
+      ev.muons=MuonMomentumCorrection(ev.muons,vv->set,vv->mem,false);
+      ev.amuons=MuonMomentumCorrection(ev.amuons,vv->set,vv->mem,false);
+      ev.SetLeptons();
+      ev.muonmomentum_set=vv->set;
+      ev.muonmomentum_mem=vv->mem;
+    }
+  }else{
+    if(ev.muonmomentum_set!=ev.default_muonmomentum_set||ev.muonmomentum_mem!=ev.default_muonmomentum_mem){
+      ev.muons=MuonMomentumCorrection(ev.muons,ev.default_muonmomentum_set,ev.default_muonmomentum_mem,false);
+      ev.amuons=MuonMomentumCorrection(ev.amuons,ev.default_muonmomentum_set,ev.default_muonmomentum_mem,false);
+      ev.SetLeptons();
+      ev.muonmomentum_set=ev.default_muonmomentum_set;
+      ev.muonmomentum_mem=ev.default_muonmomentum_mem;
+    }
+  }
+
+  // if(typeid(*v)==typeid(VariationElectronEnergy)){
+  //   const VariationElectronEnergy* vv=static_cast<const VariationElectronEnergy*>(&(*v));
+  //   if(ev.electronenergy_set!=vv->set||ev.electronenergy_mem!=vv->mem){
+  //     ev.electrons=ElectronEnergyCorrection(ev.electrons,vv->set,vv->mem,false);
+  //     ev.aelectrons=ElectronEnergyCorrection(ev.aelectrons,vv->set,vv->mem,false);
+  //     ev.SetLeptons();
+  //     ev.electronenergy_set=vv->set;
+  //     ev.electronenergy_mem=vv->mem;
+  //   }
+  // }else{
+  //   if(ev.electronenergy_set!=ev.default_electronenergy_set||ev.electronenergy_mem!=ev.default_electronenergy_mem){
+  //     ev.electrons=ElectronEnergyCorrection(ev.electrons,ev.default_electronenergy_set,ev.default_electronenergy_mem,false);
+  //     ev.aelectrons=ElectronEnergyCorrection(ev.aelectrons,ev.default_electronenergy_set,ev.default_electronenergy_mem,false);
+  //     ev.SetLeptons();
+  //     ev.electronenergy_set=ev.default_electronenergy_set;
+  //     ev.electronenergy_mem=ev.default_electronenergy_mem;
+  //   }
+  // }
+
+  // if(typeid(*v)==typeid(VariationJES)){
+  //   const VariationJES* vv=static_cast<const VariationJES*>(&(*v));
+  //   if(ev.JES_direction!=vv->direction){
+  //     ev.jets=ScaleJets(ev.jets,vv->direction);
+  //     ev.bjets=ScaleJets(ev.bjets,vv->direction);
+  //     ev.JES_direction=vv->direction;
+  //   }
+  // }else{
+  //   if(ev.JES_direction!=ev.default_JES_direction){
+  //     ev.jets=ScaleJets(ev.jets,ev.default_JES_direction);
+  //     ev.bjets=ScaleJets(ev.bjets,ev.default_JES_direction);
+  //     ev.JES_direction=ev.default_JES_direction;
+  //   }
+  // }
+
+  // if(typeid(*v)==typeid(VariationJER)){
+  //   const VariationJER* vv=static_cast<const VariationJER*>(&(*v));
+  //   if(ev.JER_direction!=vv->direction){
+  //     ev.jets=SmearJets(ev.jets,vv->direction);
+  //     ev.bjets=SmearJets(ev.bjets,vv->direction);
+  //     ev.JER_direction=vv->direction;
+  //   }
+  // }else{
+  //   if(ev.JER_direction!=ev.default_JER_direction){
+  //     ev.jets=SmearJets(ev.jets,ev.default_JER_direction);
+  //     ev.bjets=SmearJets(ev.bjets,ev.default_JER_direction);
+  //     ev.JER_direction=ev.default_JER_direction;
+  //   }
+  // }
+}
+
+void HSAnalyzerCore::FillHists(HSEvent& ev){
   TLorentzVector dilepton=*ev.lepton0+*ev.lepton1;
-  double weight=ev.w.lumiweight*ev.w.muonIDSF*ev.w.triggerSF;
-  FillHist(ev.prefix+ev.hprefix+"mass",dilepton.M(),weight,300,60,120);
-  FillHist(ev.prefix+ev.hprefix+"l0pt",ev.lepton0->Pt(),weight,100,0,50);
-  FillHist(ev.prefix+ev.hprefix+"l1pt",ev.lepton1->Pt(),weight,100,0,50);
-  FillHist(ev.prefix+ev.hprefix+"lpt",ev.lepton0->Pt(),weight,100,0,50);
-  FillHist(ev.prefix+ev.hprefix+"lpt",ev.lepton1->Pt(),weight,100,0,50);
-
-  weight=ev.w.lumiweight;
-  TString suffix="_nosf";
-  FillHist(ev.prefix+ev.hprefix+"mass"+suffix,dilepton.M(),weight,300,60,120);
-  FillHist(ev.prefix+ev.hprefix+"l0pt"+suffix,ev.lepton0->Pt(),weight,100,0,50);
-  FillHist(ev.prefix+ev.hprefix+"l1pt"+suffix,ev.lepton1->Pt(),weight,100,0,50);
-  FillHist(ev.prefix+ev.hprefix+"lpt"+suffix,ev.lepton0->Pt(),weight,100,0,50);
-  FillHist(ev.prefix+ev.hprefix+"lpt"+suffix,ev.lepton1->Pt(),weight,100,0,50);  
+  double weight=ev.weight;
+  TString pre=ev.prefix+ev.hprefix;
+  TString suf=ev.suffix+ev.vsuffix;
+  FillHist(pre+"mass"+suf,dilepton.M(),weight,300,60,120);
+  if(dilepton.M()>76&&dilepton.M()<106){
+    FillHist(pre+"l0pt"+suf,ev.lepton0->Pt(),weight,100,0,100);
+    FillHist(pre+"l1pt"+suf,ev.lepton1->Pt(),weight,100,0,100);
+    FillHist(pre+"lpt"+suf,ev.lepton0->Pt(),weight,100,0,100);
+    FillHist(pre+"lpt"+suf,ev.lepton1->Pt(),weight,100,0,100);
+    FillHist(pre+"leta"+suf,ev.lepton0->Eta(),weight,50,-2.5,2.5);
+    FillHist(pre+"leta"+suf,ev.lepton1->Eta(),weight,50,-2.5,2.5);
+    FillHist(pre+"llpt"+suf,dilepton.Pt(),weight,100,0,100);
+  }
 }
 HSEvent HSAnalyzerCore::MakeHSEvent(TString channel,TString option){
   HSEvent ev;
@@ -229,11 +345,13 @@ HSEvent HSAnalyzerCore::MakeHSEvent(TString channel,TString option){
     if(IsDYSample){
       if(abs(lhe_l0.PdgId())==11||abs(lhe_l0.PdgId())==13){
         TLorentzVector genZ=(gen_l0+gen_l1);
-        //ev.w.zptweight=fZptCorrection->GetZptWeight(genZ.Pt(),genZ.Rapidity());
-        //ev.w.zptweight_g=fZptCorrection->GetZptWeight(genZ.Pt());
-        //ev.w.zptweight_gy=fZptCorrection->GetZptWeight(genZ.Pt(),genZ.Rapidity());
-        //ev.w.zptweight_gym=fZptCorrection->GetZptWeight(genZ.Pt(),genZ.Rapidity(),genZ.M());
-        //ev.w.weakweight=GetDYWeakWeight(genZ.M());
+	if(fZptCorrection){
+	  ev.w.zptweight=fZptCorrection->GetZptWeight(genZ.Pt(),genZ.Rapidity());
+	  ev.w.zptweight_g=fZptCorrection->GetZptWeight(genZ.Pt());
+	  ev.w.zptweight_gy=fZptCorrection->GetZptWeight(genZ.Pt(),genZ.Rapidity());
+	  ev.w.zptweight_gym=fZptCorrection->GetZptWeight(genZ.Pt(),genZ.Rapidity(),genZ.M());
+	}
+	//ev.w.weakweight=GetDYWeakWeight(genZ.M());
       }else ev.hprefix+="tau_";
     }
     if(IsTTSample){
@@ -248,7 +366,7 @@ HSEvent HSAnalyzerCore::MakeHSEvent(TString channel,TString option){
     //ev.k.muonRECOSF="Muon_RECO";
     ev.SetMuonKeys("Muon_MediumID_trkIsoLoose","",{"IsoMu24_MediumID_trkIsoLoose"});
     //ev.SetMuons(MuonMomentumCorrection(SMPGetMuons("POGMediumWithLooseTrkIso",8.0,2.4),ev.muonmomentum_set,ev.muonmomentum_mem));
-    RVec<Muon> allmuons=GetAllMuons();
+    RVec<Muon> allmuons=MuonMomentumCorrection(GetAllMuons(),0,0);
     RVec<Muon> muons_id=SelectMuons(allmuons,Muon::MuonID::POG_MEDIUM,0,2.4);
     RVec<Muon> muons;
     if(ev.option.Contains("Jpsi")){
@@ -270,11 +388,8 @@ HSEvent HSAnalyzerCore::MakeHSEvent(TString channel,TString option){
     }else if(GetEraShort()=="2018"){
       ev.triggers={"HLT_IsoMu24"};
       ev.SetMuonKeys("","",{});
-    }else if(GetEraShort()=="2022"){
-      ev.triggers={"HLT_IsoMu24"};
     }else{
       ev.triggers={"HLT_IsoMu24"};
-      ev.SetMuonKeys("","",{});
     }
   }else if(ev.channel=="mm"){
     ev.k.muonTrackingSF="Muon_Tracking";
@@ -440,6 +555,7 @@ bool HSAnalyzerCore::PassSLT(const Lepton* lep) const{
       TLorentzVector obj;
       obj.SetPtEtaPhiM(TrigObj_pt[i],TrigObj_eta[i],TrigObj_phi[i],0);
       if(lep->DeltaR(obj)>0.2) continue;
+      if(obj.Pt()<24) continue;
       if(TrigObj_filterBits[i]&(1<<3)) return true;
     }
   }
@@ -455,6 +571,114 @@ void HSAnalyzerCore::SetupEfficiency(){
 void HSAnalyzerCore::DeleteEfficiency(){
   if(fEff) delete fEff;
 }
+
+// ZptWeight
+void HSAnalyzerCore::SetupZptWeight(){
+  TString _MCSample=MCSample;
+  if(MCSample.Contains("MiNNLO")) _MCSample="MiNNLO";
+  if(MCSample.Contains("10to50")) _MCSample.ReplaceAll("10to50","");
+  TString zptpath=(TString)getenv("SKNANO_HOME")+"/external/ZptCorrection/ZptWeight_"+_MCSample+".root";
+  if(IsExists(zptpath)){
+    cout<<"[HSAnalyzerCore::SetupZptWeight] using file "+zptpath<<endl;
+  }else{
+    cout<<"[HSAnalyzerCore::SetupZptWeight] no "+zptpath<<endl;
+    return;
+  }
+  DeleteZptWeight();
+  fZptCorrection=new ZptCorrection(zptpath);
+}
+void HSAnalyzerCore::DeleteZptWeight(){
+  if(fZptCorrection) delete fZptCorrection;
+}
+
+//RoccoR
+void HSAnalyzerCore::SetupRoccoR(){
+  cout<<"[HSAnalyzerCore::SetupRoccoR] setting Rocheseter Correction"<<endl;
+  TString erashort=GetEraShort();
+
+  TString rocpath=TString(getenv("SKNANO_HOME"))+"/external/RoccoR/RoccoR"+GetEra()+".txt"; //roccor for minnlo
+  if(IsExists(rocpath)) roc=new RoccoR(rocpath.Data());
+  else cout<<"[HSAnalyzerCore::SetupRoccoR] no "+rocpath<<endl;
+
+  // TString rocelepath=TString(getenv("SKFlat_WD"))+"/external/Aepcor/e_"+erashort(2,3)+"UL_1.txt";
+  // if(IsExists(rocelepath)){
+  //   rocele=new Aepcor;
+  //   rocele->init(rocelepath.Data(),Aepres::CB);
+  // }
+  // else cout<<"[HSAnalyzerCore::SetupRoccoR] no "+rocelepath<<endl;
+
+  // TString rocresidualpath=TString(getenv("DATA_DIR"))+"/"+GetEra()+"/SMP/RoccorResidual.root";
+  // if(IsExists(rocresidualpath)){
+  //   TFile f(rocresidualpath);
+  //   for(TString suffix:{"_scale","_centralRes","_leftFrac","_leftRes","_rightFrac","_rightRes"}){
+  //     fRoccorResidual["electron"+suffix]=(TH1*)f.Get("ee"+GetEraShort()+suffix);
+  //     fRoccorResidual["muon"+suffix]=(TH1*)f.Get("mm"+GetEraShort()+suffix);
+  //   }
+  //   for(auto& [_,h]:fRoccorResidual){
+  //     if(h){
+  //       h->SetDirectory(0);
+  //     }
+  //   }
+  // }
+  // else cout<<"[HSAnalyzerCore::SetupRoccoR] no "+rocresidualpath<<endl;
+}
+double HSAnalyzerCore::MuonMomentumCorrection(const Muon& muon,int set,int member){
+  double rc=1.;
+  if(IsDATA){
+    rc=roc->kScaleDT(muon.Charge(),muon.UncorrPt(),muon.Eta(),muon.Phi(),set,member);
+  }else{
+    Gen gen=GetGenMatchedLepton(muon,gens);
+    if(gen.IsEmpty()){
+      // gRandom->SetSeed((run<<15)+(lumi<<10)+(event<<5)+muon.Eta()*100);
+      // double u=gRandom->Rndm();
+      // rc=roc->kSmearMC(muon.Charge(),muon.MiniAODPt(),muon.Eta(),muon.Phi(),muon.TrackerLayers(),u,set,member);
+      rc=roc->kScaleMC(muon.Charge(),muon.UncorrPt(),muon.Eta(),muon.Phi(),set,member);
+    }else{
+      rc=roc->kSpreadMC(muon.Charge(),muon.UncorrPt(),muon.Eta(),muon.Phi(),gen.Pt(),set,member);
+    }
+  }
+  return rc;
+}
+
+RVec<Muon> HSAnalyzerCore::MuonMomentumCorrection(const RVec<Muon>& muons,int set,int member,bool sort){
+  if(!roc) return RVec<Muon>(muons);
+  RVec<Muon> out;
+  for(auto muon:muons){
+    if(set>=0){
+      muon*=MuonMomentumCorrection(muon,set,member)*muon.UncorrPt()/muon.Pt();
+    }else if(set==-1){
+      muon*=muon.UncorrPt()/muon.Pt();
+    // }else if(set==-2){
+    //   double rc=MuonMomentumCorrection(muon,0,0);
+    //   if(fRoccorResidual.find("muon_scale")!=fRoccorResidual.end() && fRoccorResidual["muon_scale"]){
+    //     double eta=fabs(muon.Eta());
+    //     if(eta>=2.4) eta=2.39;
+    //     int ibin=fRoccorResidual["muon_scale"]->FindBin(eta);
+    //     if(IsDATA){
+    //       double scale=1/(1+fRoccorResidual["muon_scale"]->GetBinContent(ibin));
+    //       rc*=scale;
+    //     }
+    //     gRandom->SetSeed((run<<15)+(lumi<<10)+(event<<5)+muon.Eta()*101);
+    //     double u=gRandom->Rndm();
+    //     double centralRes=fRoccorResidual["muon_centralRes"]->GetBinContent(ibin);
+    //     double leftRes=fRoccorResidual["muon_leftRes"]->GetBinContent(ibin);
+    //     double rightRes=fRoccorResidual["muon_rightRes"]->GetBinContent(ibin);
+    //     if(u<fRoccorResidual["muon_leftFrac"]->GetBinContent(ibin) && (leftRes>0)^IsDATA ){
+    //       rc*=1-fabs(gRandom->Gaus(0,fabs(leftRes)));
+    //     }else if(1-u<fRoccorResidual["muon_rightFrac"]->GetBinContent(ibin) && (rightRes>0)^IsDATA ){
+    //       rc*=1+fabs(gRandom->Gaus(0,fabs(rightRes)));
+    //     }else if((centralRes>0)^IsDATA){
+    //       rc*=gRandom->Gaus(1,fabs(centralRes));
+    //     }
+    //   }
+    //   muon.SetPtEtaPhiM(muon.UncorrPt()*rc,muon.Eta(),muon.Phi(),muon.M());
+    }
+    out.push_back(muon);
+  }
+  if(sort) std::sort(out.begin(),out.end(),PtComparing);
+  return out;
+}
+
 double HSAnalyzerCore::GetLeptonTriggerSF(TString triggerSF_key,const RVec<Lepton*>& leps,int set,int mem,TString option){
   if(IsDATA) return 1;
   if(triggerSF_key=="") return 1;
@@ -709,11 +933,11 @@ bool HSAnalyzerCore::PassSelection(HSEvent& ev,bool cutflow){
   //       }
   //       if(!passor) return false;
   //     }else{
-  //       cout<<"[SMPAnalyzerCore::PassSelection] trigger matching for "<<ev.triggers.at(0)<<" is not implemented"<<endl;
+  //       cout<<"[HSAnalyzerCore::PassSelection] trigger matching for "<<ev.triggers.at(0)<<" is not implemented"<<endl;
   //       exit(EXIT_FAILURE);
   //     }
   //   }else{
-  //     cout<<"[SMPAnalyzerCore::PassSelection] no trigger for trigger matching"<<endl;
+  //     cout<<"[HSAnalyzerCore::PassSelection] no trigger for trigger matching"<<endl;
   //     exit(EXIT_FAILURE);
   //   }
   //   if(cutflow) FillCutflow(ev.prefix+ev.hprefix+"cutflow"+ev.suffix,"TriggerMatching",weight);
@@ -754,6 +978,23 @@ bool HSAnalyzerCore::PassSelection(HSEvent& ev,bool cutflow){
   }
   return true;
 }
+
+void HSAnalyzerCore::AddVariationWeight(Variations& v,TString suffix,double weight){
+  v[suffix]=std::make_unique<VariationWeight>(weight);
+}
+void HSAnalyzerCore::AddVariationMuonMomentum(Variations& v,TString suffix,int set,int mem){
+  v[suffix]=std::make_unique<VariationMuonMomentum>(set,mem);
+}
+void HSAnalyzerCore::AddVariationElectronEnergy(Variations& v,TString suffix,int set,int mem){
+  v[suffix]=std::make_unique<VariationElectronEnergy>(set,mem);
+}
+void HSAnalyzerCore::AddVariationJES(Variations& v,TString suffix,int direction){
+  v[suffix]=std::make_unique<VariationJES>(direction);
+}
+void HSAnalyzerCore::AddVariationJER(Variations& v,TString suffix,int direction){
+  v[suffix]=std::make_unique<VariationJER>(direction);
+}
+
 void HSAnalyzerCore::FillCutflow(TString histname,TString label,double weight){
   TH1* hist=NULL;
   auto it=histmap1d.find(histname.Data());
@@ -765,6 +1006,75 @@ void HSAnalyzerCore::FillCutflow(TString histname,TString label,double weight){
 
   hist->Fill(label,weight);
 }
+void HSAnalyzerCore::FillHist(TString histname,
+                            Double_t value_x, Double_t value_y, Double_t value_z, Double_t value_u,
+                            Double_t weight,
+                            Int_t n_binx, Double_t x_min, Double_t x_max,
+                            Int_t n_biny, Double_t y_min, Double_t y_max,
+                            Int_t n_binz, Double_t z_min, Double_t z_max,
+                            Int_t n_binu, Double_t u_min, Double_t u_max){
+
+  TH1 *this_hist = NULL;
+  auto histkey = string(histname);
+  auto mapit = histmap1d.find(histkey);
+  if(mapit != histmap1d.end()) this_hist=mapit->second;
+  if( !this_hist ){
+    this_hist = new TH4D(histname, "", n_binx, x_min, x_max, n_biny, y_min, y_max, n_binz, z_min, z_max, n_binu, u_min, u_max);
+    this_hist->SetDirectory(NULL);
+    histmap1d[histkey] = this_hist;
+  }
+
+  ((TH4D*)this_hist)->Fill(value_x, value_y, value_z, value_u, weight);
+
+}
+
+void HSAnalyzerCore::FillHist(TString histname,
+                            Double_t value_x, Double_t value_y, Double_t value_z, Double_t value_u,
+                            Double_t weight,
+                            Int_t n_binx, const Double_t *xbins,
+                            Int_t n_biny, const Double_t *ybins,
+                            Int_t n_binz, const Double_t *zbins,
+                            Int_t n_binu, const Double_t *ubins){
+
+  TH1 *this_hist = NULL;
+  auto histkey = string(histname);
+  auto mapit = histmap1d.find(histkey);
+  if(mapit != histmap1d.end()) this_hist=mapit->second;
+  if( !this_hist ){
+    this_hist = new TH4D(histname, "", n_binx, xbins, n_biny, ybins, n_binz, zbins, n_binu, ubins);
+    this_hist->SetDirectory(NULL);
+    histmap1d[histkey] = this_hist;
+  }
+
+  ((TH4D*)this_hist)->Fill(value_x, value_y, value_z, value_u, weight);
+
+}
+
+void HSAnalyzerCore::FillHist(TString histname,
+                            Double_t value_x, Double_t value_y, Double_t value_z, Double_t value_u,
+                            Double_t weight,
+                            Int_t n_binx, const Double_t *xbins,
+                            Int_t n_biny, const Double_t *ybins,
+                            Int_t n_binz, const Double_t *zbins,
+                            Int_t n_binu, Double_t u_min, Double_t u_max){
+
+  TH1 *this_hist = NULL;
+  auto histkey = string(histname);
+  auto mapit = histmap1d.find(histkey);
+  if(mapit != histmap1d.end()) this_hist=mapit->second;
+  if( !this_hist ){
+    TAxis uaxis(n_binu,u_min,u_max);
+    vector<double> ubins={};
+    for(int i=1;i<n_binu+2;i++) ubins.push_back(uaxis.GetBinLowEdge(i));
+    this_hist = new TH4D(histname, "", n_binx, xbins, n_biny, ybins, n_binz, zbins, n_binu, &ubins[0]);
+    this_hist->SetDirectory(NULL);
+    histmap1d[histkey] = this_hist;
+  }
+
+  ((TH4D*)this_hist)->Fill(value_x, value_y, value_z, value_u, weight);
+
+}
+
 bool HSAnalyzerCore::IsExists(TString filepath){
   ifstream fcheck(filepath);
   return fcheck.good();

@@ -8,6 +8,9 @@ public:
     Lepton();
     ~Lepton();
 
+    void SetUncorrPt(double pt) {j_uncorrPt=pt;}
+    inline double UncorrPt() const {return j_uncorrPt;}
+  
     void SetdXY(float dxy, float dxyErr) { j_dxy = dxy; j_dxyErr = dxyErr;}
     void SetdXY(float dxy) { j_dxy = dxy;}
     inline float dXY() const {return j_dxy;}
@@ -60,6 +63,7 @@ public:
     virtual void Print();
 
 private:
+    double j_uncorrPt;
     float j_dxy, j_dxyErr;
     float j_dz, j_dzErr;
     float j_ip3d, j_sip3d;

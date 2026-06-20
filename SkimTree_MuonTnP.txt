@@ -1,0 +1,18 @@
+SKFlat.py -a SkimTree_MuonTnP -i DYJets_MG -n 300 -e 2022 --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i DYJets -n 300 -e 2022 --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i Muon -n 300 -e 2022 --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i SingleMuon -n 300 -e 2022 --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+
+SKFlat.py -a SkimTree_MuonTnP -i DYJets_MG -n 300 -e 2022EE --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i DYJets -n 300 -e 2022EE --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i Muon -n 300 -e 2022EE --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+
+SKFlat.py -a SkimTree_MuonTnP -i DYJets_MG -n 300 -e 2023 --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i DYJets -n 300 -e 2023 --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i Muon0 -n 300 -e 2023 --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i Muon1 -n 300 -e 2023 --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+
+SKFlat.py -a SkimTree_MuonTnP -i DYJets_MG -n 300 -e 2023BPix --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i DYJets -n 300 -e 2023BPix --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i Muon0 -n 300 -e 2023BPix --skimming_mode -o /gv0/Users/hsseo/MuonTnP
+SKFlat.py -a SkimTree_MuonTnP -i Muon1 -n 300 -e 2023BPix --skimming_mode -o /gv0/Users/hsseo/MuonTnP

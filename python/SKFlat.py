@@ -175,7 +175,7 @@ def setParser():
     parser.add_argument('-e', dest='Era', default="All",help="2022, 2022EE. can be comma separated")
     parser.add_argument('-r', dest='Run', default="None",help="Run2, Run3. can be comma separated. override era option")
     parser.add_argument('--userflags', dest='Userflags', default="")
-    parser.add_argument('--nmax', dest='NMax', default=300, type=int, help="maximum running jobs")
+    parser.add_argument('--nmax', dest='NMax', default=500, type=int, help="maximum running jobs")
     parser.add_argument('--reduction', dest='Reduction', default=1, type=float)
     parser.add_argument('--memory', dest='Memory', default=2048, type=float)
     parser.add_argument('--ncpu',dest='ncpu',default=1,type=int) 

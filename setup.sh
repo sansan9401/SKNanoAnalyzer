@@ -53,7 +53,7 @@ elif [ $PACKAGE = "cvmfs" ]; then
     source /cvmfs/sft.cern.ch/lcg/contrib/gcc/11/x86_64-el9-gcc11-opt/setup.sh
     source /cvmfs/sft.cern.ch/lcg/releases/LCG_104a/ROOT/6.28.06/x86_64-el9-gcc11-opt/ROOT-env.sh
     source /cvmfs/sft.cern.ch/lcg/releases/LCG_104a/vdt/0.4.4/x86_64-el9-gcc11-opt/vdt-env.sh
-    export ROOT_INCLUDE_PATH=$VDT__HOME/include:$ROOT_INCLUDE_PATH
+    export ROOT_INCLUDE_PATH=$VDT__HOME/include:$SKNANO_HOME/Plotter:$ROOT_INCLUDE_PATH
 else
     echo "@@@@ Package not recognized"
     echo "@@@@ Please check configuration file in config/config.$USER"

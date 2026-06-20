@@ -631,11 +631,11 @@ void SKNanoLoader::Init() {
     };
 
     cout << "[SKNanoLoader::Init] Initializing. Era = " << DataEra << " Run =  " << Run << endl;
-    if(fChain->GetEntries() == 0) {
-        cout << "[SKNanoLoader::Init] No Entries in the Tree" << endl;
-        cout << "[SKNanoLoader::Init] Exiting without make output..." << endl;
-        exit(0);
-    }
+    // if(fChain->GetEntries() == 0) {
+    //     cout << "[SKNanoLoader::Init] No Entries in the Tree" << endl;
+    //     cout << "[SKNanoLoader::Init] Exiting without make output..." << endl;
+    //     exit(0);
+    // }
     
     SetMaxLeafSize();
     fChain->SetBranchStatus("*", 0);

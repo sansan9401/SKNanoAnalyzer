@@ -69,5 +69,31 @@
         "suffix": "SkimTree_LeptonCalibration",
         "PD": "Jpsito2Mu",
         "isMC": 1
+    },
+    "Skim_SkimTree_MuonTnP_DYJets_MG": {
+        "suffix": "SkimTree_MuonTnP",
+        "PD": "DYJets_MG",
+        "isMC": 1
+    },
+    "Skim_SkimTree_MuonTnP_DYJets": {
+        "suffix": "SkimTree_MuonTnP",
+        "PD": "DYJets",
+        "isMC": 1
+    },
+    "Skim_SkimTree_MuonTnP_Muon0": {
+        "suffix": "SkimTree_MuonTnP",
+        "PD": "Muon0",
+        "isMC": 0,
+        "periods": [
+            "D"
+        ]
+    },
+    "Skim_SkimTree_MuonTnP_Muon1": {
+        "suffix": "SkimTree_MuonTnP",
+        "PD": "Muon1",
+        "isMC": 0,
+        "periods": [
+            "D"
+        ]
     }
 }

@@ -81,7 +81,7 @@ void SkimTree_MuonTnP::initializeAnalyzer(){
   
 }
 void SkimTree_MuonTnP::processEvent(){
-  if(!IsDATA||DataStream.Contains("SingleMuon")||DataStream=="Muon"){
+  if(!IsDATA||DataStream.Contains("SingleMuon")||DataStream.Contains(TRegexp("Muon[01]?"))){
     HSEvent ev=MakeHSEvent("mu");
     ev.triggers={"HLT_IsoMu24_v","HLT_IsoTkMu24_v","HLT_IsoMu27_v"};
     ev.SetMuonKeys("Default","Default",{"Default"});

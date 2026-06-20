@@ -12,5 +12,7 @@
 #pragma link C++ class ExampleParameter+;
 #pragma link C++ class SystematicHelper+;
 #pragma link C++ class EfficiencyTool+;
+#pragma link C++ class ZptCorrection+;
+#pragma link C++ class RoccoR+;
 
 #endif

@@ -373,6 +373,7 @@ RVec<Muon> AnalyzerCore::GetAllMuons() {
     for (int i = 0; i < nMuon; i++) {
         Muon muon;
         muon.SetPtEtaPhiM(Muon_pt[i], Muon_eta[i], Muon_phi[i], Muon_mass[i]);
+	muon.SetUncorrPt(Muon_pt[i]);
         muon.SetCharge(Muon_charge[i]);
         muon.SetTkRelIso(Muon_tkRelIso[i]);
         muon.SetPfRelIso03(Muon_pfRelIso03_all[i]);
@@ -972,11 +973,10 @@ RVec<int> AnalyzerCore::TrackGenSelfHistory(const Gen &me, const RVec<Gen> &gens
     int currentidx = myindex;
     int motherindex = me.MotherIndex();
 
-    while(gens.at(motherindex).PID() == mypid){
+    while( motherindex>=0 && gens.at(motherindex).PID() == mypid){
         // Go one generation up
         currentidx = motherindex;
         motherindex = gens.at(motherindex).MotherIndex();
-        if(motherindex<0) break;
     }
     RVec<int> out = {currentidx, motherindex};
     return out;
@@ -1381,7 +1381,7 @@ int AnalyzerCore::GetPrElType_InSameSCRange_Public(int genIdx, const RVec<Gen>& 
 }
 
 // Histogram Handlers
-void AnalyzerCore::FillHist(const TString &histname, float value, float weight, int n_bin, float x_min, float x_max) {
+void AnalyzerCore::FillHist(const TString &histname, double value, double weight, int n_bin, double x_min, double x_max) {
     auto histkey = string(histname);
     auto it = histmap1d.find(histkey);
     if (it == histmap1d.end()) {
@@ -1397,7 +1397,22 @@ void AnalyzerCore::FillHist(const TString &histname, float value, float weight, 
     }
 }
 
-void AnalyzerCore::FillHist(const TString &histname, float value, float weight, int n_bin, float *xbins) {
+void AnalyzerCore::FillHist(const TString &histname, double value, double weight, int n_bin, const double *xbins) {
+    auto histkey = string(histname.Data());
+    auto it = histmap1d.find(histkey);
+    if (it == histmap1d.end()) {
+        TH1 *this_hist;
+        if(useTH1F) this_hist = new TH1F(histkey.c_str(), "", n_bin, xbins);
+        else this_hist = new TH1D(histkey.c_str(), "", n_bin, xbins);
+        this_hist->SetDirectory(nullptr);
+        histmap1d[histkey] = this_hist;
+        this_hist->Fill(value, weight);
+    }
+    else {
+        it->second->Fill(value, weight);
+    }
+}
+void AnalyzerCore::FillHist(const TString &histname, double value, double weight, int n_bin, const float *xbins) {
     auto histkey = string(histname.Data());
     auto it = histmap1d.find(histkey);
     if (it == histmap1d.end()) {
@@ -1413,9 +1428,9 @@ void AnalyzerCore::FillHist(const TString &histname, float value, float weight, 
     }
 }
 
-void AnalyzerCore::FillHist(const TString &histname, float value_x, float value_y, float weight,
-                                                   int n_binx, float x_min, float x_max,
-                                                   int n_biny, float y_min, float y_max) {
+void AnalyzerCore::FillHist(const TString &histname, double value_x, double value_y, double weight,
+                                                   int n_binx, double x_min, double x_max,
+                                                   int n_biny, double y_min, double y_max) {
     auto histkey = string(histname);
     auto it = histmap2d.find(histkey);
     if (it == histmap2d.end()) {
@@ -1431,9 +1446,9 @@ void AnalyzerCore::FillHist(const TString &histname, float value_x, float value_
     }
 }
 
-void AnalyzerCore::FillHist(const TString &histname, float value_x, float value_y, float weight,
-                                                    int n_binx, float *xbins,
-                                                    int n_biny, float *ybins) {
+void AnalyzerCore::FillHist(const TString &histname, double value_x, double value_y, double weight,
+                                                    int n_binx, const double *xbins,
+                                                    int n_biny, const double *ybins) {
     auto histkey = string(histname);
     auto it = histmap2d.find(histkey);
     if (it == histmap2d.end()) {
@@ -1449,10 +1464,28 @@ void AnalyzerCore::FillHist(const TString &histname, float value_x, float value_
     }
 }
 
-void AnalyzerCore::FillHist(const TString &histname, float value_x, float value_y, float value_z, 
-                                      float weight, int n_binx, float x_min, float x_max,
-                                                    int n_biny, float y_min, float y_max,
-                                                    int n_binz, float z_min, float z_max) {
+void AnalyzerCore::FillHist(const TString &histname, double value_x, double value_y, double weight,
+                                                    int n_binx, const float *xbins,
+                                                    int n_biny, const float *ybins) {
+    auto histkey = string(histname);
+    auto it = histmap2d.find(histkey);
+    if (it == histmap2d.end()) {
+        TH2 *this_hist;
+        if(useTH1F) this_hist = new TH2F(histkey.c_str(), "", n_binx, xbins, n_biny, ybins);
+        else this_hist = new TH2D(histkey.c_str(), "", n_binx, xbins, n_biny, ybins);
+        this_hist->SetDirectory(nullptr);
+        histmap2d[histkey] = this_hist;
+        this_hist->Fill(value_x, value_y, weight);
+    }
+    else {
+        it->second->Fill(value_x, value_y, weight);
+    }
+}
+
+void AnalyzerCore::FillHist(const TString &histname, double value_x, double value_y, double value_z, 
+                                      double weight, int n_binx, double x_min, double x_max,
+                                                    int n_biny, double y_min, double y_max,
+                                                    int n_binz, double z_min, double z_max) {
     auto histkey = string(histname);
     auto it = histmap3d.find(histkey);
     if (it == histmap3d.end()) {
@@ -1468,10 +1501,10 @@ void AnalyzerCore::FillHist(const TString &histname, float value_x, float value_
     }
 }
 
-void AnalyzerCore::FillHist(const TString &histname, float value_x, float value_y, float value_z, 
-                                      float weight, int n_binx, float *xbins,
-                                                    int n_biny, float *ybins,
-                                                    int n_binz, float *zbins) {
+void AnalyzerCore::FillHist(const TString &histname, double value_x, double value_y, double value_z, 
+                                      double weight, int n_binx, const double *xbins,
+                                                    int n_biny, const double *ybins,
+                                                    int n_binz, const double *zbins) {
     auto histkey = string(histname);
     auto it = histmap3d.find(histkey);
     if (it == histmap3d.end()) {
@@ -1486,6 +1519,26 @@ void AnalyzerCore::FillHist(const TString &histname, float value_x, float value_
         it->second->Fill(value_x, value_y, value_z, weight);
     }
 }
+
+void AnalyzerCore::FillHist(const TString &histname, double value_x, double value_y, double value_z, 
+                                      double weight, int n_binx, const float *xbins,
+                                                    int n_biny, const float *ybins,
+                                                    int n_binz, const float *zbins) {
+    auto histkey = string(histname);
+    auto it = histmap3d.find(histkey);
+    if (it == histmap3d.end()) {
+        TH3 *this_hist;
+        if(useTH1F) this_hist = new TH3F(histkey.c_str(), "", n_binx, xbins, n_biny, ybins, n_binz, zbins);
+        else this_hist = new TH3D(histkey.c_str(), "", n_binx, xbins, n_biny, ybins, n_binz, zbins);
+        this_hist->SetDirectory(nullptr);
+        histmap3d[histkey] = this_hist;
+        this_hist->Fill(value_x, value_y, value_z, weight);
+    }
+    else {
+        it->second->Fill(value_x, value_y, value_z, weight);
+    }
+}
+
 TTree* AnalyzerCore::NewTree(const TString &treename, const RVec<TString> &keeps, const RVec<TString> &drops){
     auto treekey = string(treename);
     auto it = treemap.find(treekey);

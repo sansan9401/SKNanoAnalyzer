@@ -19,3 +19,5 @@
 #pragma link C++ class JetTaggingParameter+;
 #pragma link C++ class Weight+;
 #pragma link C++ class HSEvent+;
+#pragma link C++ class Variation+;
+#pragma link C++ class TH4D+;
